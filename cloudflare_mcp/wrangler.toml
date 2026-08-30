@@ -7,6 +7,6 @@ enabled = true
 
 [[d1_databases]]
 binding = "DB"
-database_name = "evolv3d_db"
-database_id = "2f665214-8e6c-4107-8fa4-139c9daab358"
+database_name = ""
+database_id = ""
 
