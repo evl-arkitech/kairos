@@ -1,0 +1,51 @@
+# E V O L V 3 D  A R K I T E C H T U R E
+# KAIROS MANDATORY GITIGNORE RULES
+# Zero State-Leakage Policy
+
+# ============================================================================
+# COMPILED BINARIES & ARTIFACTS
+# ============================================================================
+*.exe
+*.obj
+*.dll
+*.lib
+*.so
+*.dylib
+__pycache__/
+*.py[cod]
+*pytest_cache/
+ryzen_ai7_a2a.egg-info/
+node_modules/
+
+# ============================================================================
+# STATE, MEMORY, & LOCAL DATABASES
+# ============================================================================
+*.db
+*.sqlite
+*.sqlite3
+evolv3d_local.db
+agent_memory.json
+consciousness_pool.json
+.gemini/
+
+# ============================================================================
+# HEAVY ASSETS & BACKUPS
+# ============================================================================
+*.zip
+*.tar.gz
+*.mp4
+*.mp3
+*.pdf
+*.log
+*.key
+models/
+evolv3d_qwen2.5_lora_adapters/
+visual_audits/
+test-output/
+
+# ============================================================================
+# ENVIRONMENT VARIABLES & SECRETS
+# ============================================================================
+.env
+.env.local
+.wrangler/

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ryzen-ai7-a2a"
+version = "0.1.0"
+description = "A2A Ecosystem & Multi-Agent Orchestrator for AMD Ryzen AI 7 Processors"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+    {name = "AMD Ryzen AI Team"}
+]
+keywords = ["amd", "ryzen-ai", "npu", "xdna", "a2a", "multi-agent", "orchestration"]
+dependencies = [
+    "pydantic>=2.0.0",
+    "typing-extensions>=4.5.0",
+]
+
+[project.scripts]
+kairos = "main:main"
+ryzen-ai = "main:main"
+evolv3d = "main:main"
+
+[tool.setuptools]
+py-modules = ["main", "run_tests"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ryzen_ai*"]

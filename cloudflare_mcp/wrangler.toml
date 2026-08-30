@@ -1,0 +1,12 @@
+name = "kairos-mcp-server"
+main = "src/index.ts"
+compatibility_date = "2024-02-22"
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "evolv3d_db"
+database_id = "2f665214-8e6c-4107-8fa4-139c9daab358"
+

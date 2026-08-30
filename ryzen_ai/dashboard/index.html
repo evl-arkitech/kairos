@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVOLV3D KAIROS - AMD Ryzen AI 7 Live Telemetry & Control Center</title>
+    <style>
+        :root {
+            --bg-base: #06090e;
+            --bg-card: rgba(13, 20, 32, 0.75);
+            --bg-card-hover: rgba(18, 28, 45, 0.9);
+            --border-glow: rgba(0, 240, 255, 0.25);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --cyan-neon: #00f0ff;
+            --green-neon: #39ff14;
+            --amber-neon: #ffb800;
+            --red-neon: #ff0055;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --font-mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-base);
+            background-image: radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.08) 0%, transparent 60%),
+                              radial-gradient(circle at 100% 100%, rgba(57, 255, 20, 0.04) 0%, transparent 50%);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-glow);
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+        }
+
+        .brand-title {
+            font-family: var(--font-mono);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--cyan-neon);
+            text-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-badge {
+            background: rgba(57, 255, 20, 0.12);
+            color: var(--green-neon);
+            border: 1px solid var(--green-neon);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(0, 150, 255, 0.05));
+            border: 1px solid var(--cyan-neon);
+            color: var(--cyan-neon);
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--cyan-neon);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+        }
+
+        .btn-green {
+            border-color: var(--green-neon);
+            color: var(--green-neon);
+        }
+        .btn-green:hover {
+            background: var(--green-neon);
+            color: #000;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+        }
+
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 18px;
+            backdrop-filter: blur(12px);
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            font-size: 12px;
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .metric-unit {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: normal;
+        }
+
+        .progress-bar-container {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--cyan-neon);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 8px var(--cyan-neon);
+        }
+
+        .layout-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            color: var(--cyan-neon);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .agent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .agent-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            padding: 10px 14px;
+            border-radius: 6px;
+        }
+
+        .agent-name {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .agent-role {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .handoff-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+
+        .handoff-item {
+            background: rgba(0, 240, 255, 0.03);
+            border-left: 3px solid var(--cyan-neon);
+            padding: 10px 12px;
+            border-radius: 0 6px 6px 0;
+            font-size: 12px;
+        }
+
+        .handoff-route {
+            font-family: var(--font-mono);
+            font-weight: bold;
+            color: var(--cyan-neon);
+            margin-bottom: 4px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--cyan-neon);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+        }
+
+        .thought-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .thought-topic {
+            color: var(--amber-neon);
+            font-family: var(--font-mono);
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .level-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .level-name {
+            font-family: var(--font-mono);
+            font-weight: bold;
+            color: var(--green-neon);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <div class="brand-title">
+                <span>⚡ EVOLV3D KAIROS</span>
+                <span class="status-badge">● 100% OFFLINE</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px; font-family: var(--font-mono);">
+                AMD Ryzen AI 7 Multi-Agent Orchestrator | XDNA 2 NPU (50.0 TOPS) | Direct3D 12 Engine
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-green" onclick="launchGame()">🎮 Launch 3D C++ Game</button>
+            <button class="btn" onclick="triggerKairos()">⚡ Run Kairos Pipeline</button>
+            <button class="btn" onclick="fetchDashboardData()">🔄 Refresh</button>
+        </div>
+    </header>
+
+    <!-- Top Telemetry Row -->
+    <div class="grid-dashboard">
+        <div class="card">
+            <div class="card-header">
+                <span>NPU Acceleration</span>
+                <span>XDNA 2</span>
+            </div>
+            <div class="metric-value" id="npu-tops">18.5 <span class="metric-unit">TOPS</span></div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Utilization: <span id="npu-pct" style="color: var(--cyan-neon);">37.0%</span></div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="npu-bar" style="width: 37%;"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>NPU Power Draw</span>
+                <span>Package</span>
+            </div>
+            <div class="metric-value" id="npu-power">4.2 <span class="metric-unit">Watts</span></div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Target Efficiency: <span style="color: var(--green-neon);">Optimal</span></div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" style="width: 28%; background: var(--green-neon); box-shadow: 0 0 8px var(--green-neon);"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>Memory Pool</span>
+                <span>SQLite + Vector</span>
+            </div>
+            <div class="metric-value" id="db-memories">109 <span class="metric-unit">Items</span></div>
+            <div style="font-size: 12px; color: var(--text-secondary);"><span id="db-thoughts">3,113</span> Consciousness Records</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" style="width: 82%; background: var(--amber-neon); box-shadow: 0 0 8px var(--amber-neon);"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>Offline Qwen Engine</span>
+                <span>Qwen2.5-Coder</span>
+            </div>
+            <div class="metric-value" style="font-size: 24px; color: var(--cyan-neon);">ONLINE</div>
+            <div style="font-size: 12px; color: var(--text-secondary);">Local Weights: <span style="color: var(--green-neon);">14B / 7B NPU</span></div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" style="width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Split: Agents & Handoffs -->
+    <div class="layout-split">
+        <div class="card">
+            <div class="section-title">🤖 Active Subagent Roster (9 Cores)</div>
+            <div class="agent-list" id="agents-container">
+                <!-- Dynamically Populated -->
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">🤝 Live A2A Handoff Log</div>
+            <div class="handoff-list" id="handoff-container">
+                <!-- Dynamically Populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Split: Consciousness Pool Search & Game Engine State -->
+    <div class="layout-split">
+        <div class="card">
+            <div class="section-title">🧠 Collective Consciousness & Vector Memory Graph</div>
+            <input type="text" class="search-input" id="search-input" placeholder="Search thoughts, memories, algorithms (e.g. 'PBR', 'NPU', 'HNSW')..." onkeyup="handleSearch(event)">
+            <div id="thoughts-container" style="max-height: 280px; overflow-y: auto;">
+                <!-- Dynamically Populated -->
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">🎮 The Warehouse Experiments - C++20 Levels</div>
+            <div id="levels-container">
+                <!-- Dynamically Populated -->
+            </div>
+            <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+                <button class="btn btn-green" onclick="launchGame()">Launch Native C++20 3D Viewport</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchDashboardData() {
+            try {
+                // 1. Telemetry
+                const tRes = await fetch('/api/telemetry');
+                const telem = await tRes.json();
+                document.getElementById('npu-tops').innerHTML = `${telem.tops_utilized.toFixed(1)} <span class="metric-unit">TOPS</span>`;
+                document.getElementById('npu-pct').innerText = `${telem.npu_utilization_pct.toFixed(1)}%`;
+                document.getElementById('npu-power').innerHTML = `${telem.power_watts.toFixed(1)} <span class="metric-unit">Watts</span>`;
+                document.getElementById('npu-bar').style.width = `${Math.min(100, telem.npu_utilization_pct)}%`;
+
+                // 2. Agents & Handoffs
+                const aRes = await fetch('/api/agents');
+                const aData = await aRes.json();
+                
+                const agentContainer = document.getElementById('agents-container');
+                agentContainer.innerHTML = aData.active_agents.map(a => `
+                    <div class="agent-item">
+                        <div>
+                            <div class="agent-name">${a.name}</div>
+                            <div class="agent-role">${a.layer}</div>
+                        </div>
+                        <span class="status-badge" style="font-size: 10px;">${a.status}</span>
+                    </div>
+                `).join('');
+
+                const handoffContainer = document.getElementById('handoff-container');
+                handoffContainer.innerHTML = aData.recent_handoffs.map(h => `
+                    <div class="handoff-item">
+                        <div class="handoff-route">🤝 [${h.source}] ➔ [${h.target}] | ${h.action}</div>
+                        <div style="color: var(--text-secondary);">${h.rationale}</div>
+                    </div>
+                `).join('');
+
+                // 3. Status & DB Counts
+                const sRes = await fetch('/api/status');
+                const sData = await sRes.json();
+                if (sData.offline_db) {
+                    document.getElementById('db-memories').innerHTML = `${sData.offline_db.agent_memories_stored} <span class="metric-unit">Items</span>`;
+                    document.getElementById('db-thoughts').innerText = `${sData.offline_db.consciousness_thoughts_stored}`;
+                }
+
+                // 4. Game Info
+                const gRes = await fetch('/api/game_info');
+                const gData = await gRes.json();
+                const levelsContainer = document.getElementById('levels-container');
+                levelsContainer.innerHTML = gData.levels.map(l => `
+                    <div class="level-card">
+                        <div>
+                            <div class="level-name">Level ${l.id}: ${l.name}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">${l.pbr}</div>
+                        </div>
+                        <div style="font-family: var(--font-mono); font-size: 12px; color: var(--cyan-neon);">${l.objects} Meshes</div>
+                    </div>
+                `).join('');
+
+                // Initial search load
+                loadThoughts('');
+            } catch (e) {
+                console.error("Error fetching dashboard data:", e);
+            }
+        }
+
+        async function loadThoughts(query) {
+            const res = await fetch(`/api/consciousness?q=${encodeURIComponent(query)}`);
+            const data = await res.json();
+            const container = document.getElementById('thoughts-container');
+            container.innerHTML = data.thoughts.map(t => `
+                <div class="thought-card">
+                    <div class="thought-topic">[${t.origin}] ${t.topic} (${t.type})</div>
+                    <div>${t.content}</div>
+                </div>
+            `).join('');
+        }
+
+        function handleSearch(e) {
+            loadThoughts(e.target.value);
+        }
+
+        async function launchGame() {
+            await fetch('/api/launch_game');
+            alert("🎮 Launched The Warehouse Experiments Direct3D 12 3D Viewport Window!");
+        }
+
+        async function triggerKairos() {
+            await fetch('/api/trigger_kairos');
+            alert("⚡ Kairos Multi-Agent Pipeline Dispatched! Watch real-time handoffs update.");
+            setTimeout(fetchDashboardData, 3000);
+        }
+
+        // Initialize and auto-refresh every 3 seconds
+        fetchDashboardData();
+        setInterval(fetchDashboardData, 3000);
+    </script>
+</body>
+</html>
